@@ -14,9 +14,9 @@ input  logic [2:0]          cmd_burst_i,
 input  logic                cmd_write_i, 
 input  logic [2:0]          cmd_size_i, 
 input  logic [3:0]          cmd_prot_i, 
-input  logic                cmd_busy_i, 
 input  logic [ADDR_W-1:0]   cmd_addr_i, 
 input  logic [DATA_W-1:0]   cmd_wdata_i, 
+input  logic                cmd_busy_i, 
 //output logic [DATA_W-1:0]   cmd_rdata_o, 
 //output logic                cmd_rdata_vld_o, 
 
@@ -57,19 +57,30 @@ logic                       cmd_write_d;
 logic [2:0]                 cmd_size_d; 
 logic [3:0]                 cmd_prot_d; 
 logic                       cmd_busy_d; 
-logic [ADDR_W-1:0]          cmd_addr_d, 
+logic [ADDR_W-1:0]          cmd_addr_d; 
 logic [DATA_W-1:0]          cmd_wdata_d; 
+
 logic [3:0]                 cmd_id_r;
 logic [2:0]                 cmd_burst_r; 
 logic                       cmd_write_r; 
 logic [2:0]                 cmd_size_r; 
 logic [3:0]                 cmd_prot_r; 
 logic                       cmd_busy_r; 
-logic [ADDR_W-1:0]          cmd_addr_r, 
+logic [ADDR_W-1:0]          cmd_addr_r; 
 logic [DATA_W-1:0]          cmd_wdata_r; 
-logic [DATA_W-1:0]          cmd_ready_d; 
-logic                       store_vld_d;
-logic                       store_vld_r;
+
+logic [3:0]                 sel_cmd_id_d;
+logic [2:0]                 sel_cmd_burst_d; 
+logic                       sel_cmd_write_d; 
+logic [2:0]                 sel_cmd_size_d; 
+logic [3:0]                 sel_cmd_prot_d; 
+logic                       sel_cmd_busy_d; 
+logic [ADDR_W-1:0]          sel_cmd_addr_d; 
+logic [DATA_W-1:0]          sel_cmd_wdata_d; 
+
+logic                       cmd_ready_d; 
+logic                       store_vld;
+logic                       can_issue;
 logic                       start_transfer;
 logic                       issue_buf;
 logic                       issue_dir;
@@ -82,7 +93,6 @@ logic                       ap_done;
 logic                       dp_vld_d;
 logic                       dp_vld_r;
 
-//FSM logic
 //FSM logic
 logic                       idle_to_single;
 logic                       idle_to_burst;
@@ -105,6 +115,48 @@ typedef enum logic [1:0] {
 state                       nxt_state;
 state                       current_state;
 logic                       [1:0] cur_state;
+
+//Counter
+logic                       bcnt_en;
+logic                       bcnt_clr;
+logic [4:0]                 bcnt_d;
+logic [4:0]                 bcnt_r;
+logic                       last_beat_r;
+
+//Address Logic
+logic [ADDR_W-1:0]          haddr_d;
+logic [ADDR_W-1:0]          haddr_r;
+logic [ADDR_W-1:0]          addr_base;
+logic [11:0]                addr_bound;
+logic [ADDR_W-1:0]          addr_wrap_point;
+logic [ADDR_W-1:0]          addr_store;
+logic [ADDR_W-1:0]          addr_aligned;
+logic                       wrap_burst_en; 
+logic [ADDR_W-1:0]          nxt_addr;
+logic [ADDR_W-1:0]          nxt_addr_incr;
+logic [ADDR_W-1:0]          nxt_addr_wrap;
+logic                       inc_burst_mode;
+logic                       wrap_burst_mode;
+logic                       inc_burst_en;
+logic [7:0]                 bit_mask;
+logic [ADDR_W-1:0]          wrap_type;
+logic [ADDR_W-1:0]          operand_a;
+logic [ADDR_W-1:0]          operand_b;
+logic                       wrap_en;
+
+//AHB command Logic
+logic [2:0]                 hburst_d;
+logic [2:0]                 hsize_d;
+logic                       hwrite_d;
+logic [1:0]                 htrans_d;
+
+//Transaction Generate Logic
+logic                       idle_trans;
+logic                       busy_trans;
+logic                       nonseq_trans;
+logic                       seq_trans;
+
+
 //==========================================================
 // FIFO handshake
 assign get_cmd = cmd_ready_o & cmd_vld_i;
@@ -131,7 +183,7 @@ assign cmd_burst_d  = store_vld ? cmd_burst_i  :  cmd_burst_r;
 assign cmd_write_d  = store_vld ? cmd_write_i  :  cmd_write_r;        
 assign cmd_size_d   = store_vld ? cmd_size_i   :  cmd_size_r ;    
 assign cmd_prot_d   = store_vld ? cmd_prot_i   :  cmd_prot_r ;     
-assign cmd_busy_d   = store_vld ? cmd_busy_i   :  cmd_busy_r ;     
+//assign cmd_busy_d   = store_vld ? cmd_busy_i   :  cmd_busy_r ;     
 assign cmd_addr_d   = store_vld ? cmd_addr_i   :  cmd_addr_r ;     
 assign cmd_wdata_d  = store_vld ? cmd_wdata_i  :  cmd_wdata_r;    
 
@@ -140,7 +192,7 @@ dff_rstn #(3)       r_buf_burst (.clk(clk), .rstn(rstn), .d(cmd_burst_d),.q(cmd_
 dff_rstn #(1)       r_buf_write (.clk(clk), .rstn(rstn), .d(cmd_write_d),.q(cmd_write_r));
 dff_rstn #(3)       r_buf_size  (.clk(clk), .rstn(rstn), .d(cmd_size_d), .q(cmd_size_r));
 dff_rstn #(4)       r_buf_prot  (.clk(clk), .rstn(rstn), .d(cmd_prot_d), .q(cmd_prot_r));
-dff_rstn #(1)       r_buf_busy  (.clk(clk), .rstn(rstn), .d(cmd_busy_d), .q(cmd_busy_r));
+//dff_rstn #(1)       r_buf_busy  (.clk(clk), .rstn(rstn), .d(cmd_busy_d), .q(cmd_busy_r));
 dff_rstn #(ADDR_W)  r_buf_addr  (.clk(clk), .rstn(rstn), .d(cmd_addr_d), .q(cmd_addr_r));
 dff_rstn #(DATA_W)  r_buf_wdata (.clk(clk), .rstn(rstn), .d(cmd_wdata_d),.q(cmd_wdata_r));
 
@@ -153,7 +205,7 @@ assign sel_cmd_burst_d  = buf_vld_r ? cmd_burst_r :  cmd_burst_i;
 assign sel_cmd_write_d  = buf_vld_r ? cmd_write_r :  cmd_write_i;     
 assign sel_cmd_size_d   = buf_vld_r ? cmd_size_r  :  cmd_size_i ; 
 assign sel_cmd_prot_d   = buf_vld_r ? cmd_prot_r  :  cmd_prot_i ;  
-assign sel_cmd_busy_d   = buf_vld_r ? cmd_busy_r  :  cmd_busy_i ;  
+//assign sel_cmd_busy_d   = buf_vld_r ? cmd_busy_r  :  cmd_busy_i ;  
 assign sel_cmd_addr_d   = buf_vld_r ? cmd_addr_r  :  cmd_addr_i ;  
 assign sel_cmd_wdata_d  = buf_vld_r ? cmd_wdata_r :  cmd_wdata_i; 
 
@@ -206,19 +258,28 @@ assign single_to_burst  = start_transfer             &
                           (sel_cmd_burst_d != 3'b000)&
                           (cur_state == ST_SINGLE)   ;     
 assign burst_to_busy    = nxt_trans_vld              &
+                          ap_done                    &
                           (cur_state == ST_BURST)    &
-                          (sel_cmd_busy_d & dp_vld_r);     
+                          (cmd_busy_i);     
+                          //(sel_cmd_busy_d & dp_vld_r);     
 
 assign burst_to_single  = nxt_trans_vld              &
                           (cur_state   == ST_BURST)  &
+                          (start_transfer)           &
+                          (last_beat_r)              &
                           (sel_cmd_burst_d == 3'b000);
                          
-assign busy_to_burst    =  (cur_state == ST_BUSY)&
-                          ~(sel_cmd_busy_d);     
+assign busy_to_burst    =  (cur_state == ST_BUSY)   &
+                            HREADY_i                &
+                          ~(cmd_busy_i);     
 assign busy_to_idle     = 1'b0;
-assign burst_to_idle    = err_resp  | (nxt_trans_vld          &
-                                    (cur_state == ST_BURST)  &
-                                    last_beat_r);     
+assign burst_to_idle    = err_resp  | (nxt_trans_vld           &
+                                      (cur_state == ST_BURST)  &
+                                      (~start_transfer)        &
+                                      last_beat_r);     
+
+
+                        
 
 always_comb begin 
 case(cur_state) 
@@ -255,4 +316,96 @@ assign htrans_d = idle_trans   ? IDLE_TRANS   :
                   seq_trans    ? SEQ_TRANS    : IDLE_TRANS;
 
 dff_rstn #(2) r_htrans (.clk(clk), .rstn(rstn), .d(htrans_d), .q(HTRANS_o));
+
+//===================================
+//Address Generator
+//Address Alignment 
+assign addr_aligned  = (HSIZE_o == 3'b000) ?  sel_cmd_addr_d                    :
+                       (HSIZE_o == 3'b001) ? {sel_cmd_addr_d[ADDR_W-1:1], 1'b0} :
+                       (HSIZE_o == 3'b010) ? {sel_cmd_addr_d[ADDR_W-1:2], 2'b0} :
+                       (HSIZE_o == 3'b011) ? {sel_cmd_addr_d[ADDR_W-1:3], 3'b0} :
+                       (HSIZE_o == 3'b100) ? {sel_cmd_addr_d[ADDR_W-1:4], 4'b0} :
+                       (HSIZE_o == 3'b101) ? {sel_cmd_addr_d[ADDR_W-1:5], 5'b0} :
+                       (HSIZE_o == 3'b110) ? {sel_cmd_addr_d[ADDR_W-1:6], 6'b0} :  {sel_cmd_addr_d[ADDR_W-1:7], 7'b0};
+
+assign inc_burst_mode  = (cur_state == ST_BURST) & ((HBURST_o == HBURST_INCR)     | 
+                                                    (HBURST_o == HBURST_INCR4)    |
+                                                    (HBURST_o == HBURST_INCR8)    |
+                                                    (HBURST_o == HBURST_INCR16));
+
+assign wrap_burst_mode = (cur_state == ST_BURST) & ((HBURST_o == HBURST_WRAP4)    |
+                                                    (HBURST_o == HBURST_WRAP8)    |
+                                                    (HBURST_o == HBURST_WRAP16));
+
+assign inc_burst_en  = inc_burst_mode &
+                         nxt_trans_vld  &
+                         (~last_beat_r);
+assign wrap_burst_en = wrap_burst_mode &
+                         nxt_trans_vld   &
+                         (~last_beat_r);
+
+assign nxt_addr_incr = ((HSIZE_o == 3'b000) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd1 )  : 
+                       ((HSIZE_o == 3'b001) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd2 )  :
+                       ((HSIZE_o == 3'b010) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd4 )  :
+                       ((HSIZE_o == 3'b011) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd8 )  :
+                       ((HSIZE_o == 3'b100) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd16)  :
+                       ((HSIZE_o == 3'b101) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd32)  :
+                       ((HSIZE_o == 3'b110) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd64)  : 
+                       ((HSIZE_o == 3'b111) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd128) : HADDR_o;
+
+assign wrap_type     = (wrap_burst_mode & (hburst_d == HBURST_WRAP4))  ? 4'b0010 :
+                       (wrap_burst_mode & (hburst_d == HBURST_WRAP8))  ? 4'b0100 :
+                       (wrap_burst_mode & (hburst_d == HBURST_WRAP16)) ? 4'b1000 : 4'b0000;
+
+assign addr_bound    = ((hsize_d == 3'b000) & wrap_burst_mode) ?  (wrap_type << 4'd1)  : 
+                       ((hsize_d == 3'b001) & wrap_burst_mode) ?  (wrap_type << 4'd2)  :
+                       ((hsize_d == 3'b010) & wrap_burst_mode) ?  (wrap_type << 4'd3)  :
+                       ((hsize_d == 3'b011) & wrap_burst_mode) ?  (wrap_type << 4'd4)  :
+                       ((hsize_d == 3'b100) & wrap_burst_mode) ?  (wrap_type << 4'd5)  :
+                       ((hsize_d == 3'b101) & wrap_burst_mode) ?  (wrap_type << 4'd6)  :
+                       ((hsize_d == 3'b110) & wrap_burst_mode) ?  (wrap_type << 4'd7)  : 
+                       ((hsize_d == 3'b111) & wrap_burst_mode) ?  (wrap_type << 4'd8)  : '0;
+
+assign operand_a     = (wrap_burst_mode & (hburst_d == HBURST_WRAP4))  ? {{(ADDR_W-1){1'b1}}, 1'b0}:
+                       (wrap_burst_mode & (hburst_d == HBURST_WRAP8))  ? {{(ADDR_W-2){1'b1}}, 2'b0}:
+                       (wrap_burst_mode & (hburst_d == HBURST_WRAP16)) ? {{(ADDR_W-3){1'b1}}, 3'b0}: '0;
+
+assign operand_b     = ((hsize_d == 3'b000) & wrap_burst_mode) ?  (operand_a << 4'd1)  : 
+                       ((hsize_d == 3'b001) & wrap_burst_mode) ?  (operand_a << 4'd2)  :
+                       ((hsize_d == 3'b010) & wrap_burst_mode) ?  (operand_a << 4'd3)  :
+                       ((hsize_d == 3'b011) & wrap_burst_mode) ?  (operand_a << 4'd4)  :
+                       ((hsize_d == 3'b100) & wrap_burst_mode) ?  (operand_a << 4'd5)  :
+                       ((hsize_d == 3'b101) & wrap_burst_mode) ?  (operand_a << 4'd6)  :
+                       ((hsize_d == 3'b110) & wrap_burst_mode) ?  (operand_a << 4'd7)  : 
+                       ((hsize_d == 3'b111) & wrap_burst_mode) ?  (operand_a << 4'd8)  : '0;    
+assign addr_store = start_transfer ? addr_aligned : haddr_r;
+dff_rstn #(ADDR_W) r_haddr_1 (.clk(clk), .rstn(rstn), .d(addr_store), .q(haddr_r));
+
+assign addr_base       =  haddr_r   &  (operand_b); 
+assign addr_wrap_point =  addr_base +  (addr_bound - 1'd1);
+assign wrap_en         = (nxt_addr_incr >  addr_wrap_point) & 
+                         (cur_state == ST_BURST); 
+assign nxt_addr_wrap   = wrap_en ? addr_base : nxt_addr_incr;
+assign haddr_d         = start_transfer      ? addr_aligned  :
+                         wrap_burst_en   ? nxt_addr_wrap :       
+                         inc_burst_en    ? nxt_addr_incr : HADDR_o;
+dff_rstn #(ADDR_W) r_haddr (.clk(clk), .rstn(rstn), .d(haddr_d), .q(HADDR_o));
+
+//===================================
+// Beat Counter
+assign bcnt_en  =   ap_done       &
+                    (~last_beat_r);
+
+assign bcnt_clr = start_transfer |
+                  err_resp;
+assign bcnt_d   = bcnt_clr ? '0 : 
+                  (bcnt_en)  ? (bcnt_r + 1'b1) : bcnt_r;
+dff_rstn #(5) r_bcnt (.clk(clk), .rstn(rstn), .d(bcnt_d), .q(bcnt_r));
+
+assign last_beat_d = ((hburst_d[2:1] == 2'b01) && (bcnt_d == 5'd3))  |
+                     ((hburst_d[2:1] == 2'b10) && (bcnt_d == 5'd7))  |
+                     ((hburst_d[2:1] == 2'b11) && (bcnt_d == 5'd15));
+dff_rstn #(1) r_last_beat (.clk(clk), .rstn(rstn), .d(last_beat_d), .q(last_beat_r));
+
+
 endmodule

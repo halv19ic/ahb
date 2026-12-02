@@ -11,7 +11,6 @@ R0
 R0
 R0
 R0
-R0
 !s11f vlog 2021.2_1 2021.05, May 15 2021
 13
 !s112 1.1
@@ -21,38 +20,39 @@ R0
 cModel Technology
 Z1 d/home/vinhha/al_lab/ahb/ahb/ahb_m/sim
 T_opt
-!s110 1794998344
-V88`EdFJWb;5CEgBaFBj_:1
+!s110 1796032541
+V3KAmJ1=Sbm^c4K5Z=N`i62
 04 9 4 work testbench fast 0
-=1-000ae431a4f1-6afd8046-28e70-3caa
+=1-000ae431a4f1-6b0d481c-da797-1403
 !s124 OEM100
 o-quiet -auto_acc_if_foreign -work work -debugdb +acc
 Z2 tCvgOpt 0
 n@_opt
 OL;O;2021.2_1;73
+R1
 vahb_m
 Z3 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
-Z4 !s110 1794998334
+Z4 !s110 1796192647
 !i10b 1
-!s100 FXI>lO1<fgh9IbVj=BLhR1
-I3Zn16gaIO5kDD5Y6BXP123
+!s100 nhN0l3B[Qad[TZkH:Z[QY0
+IN^YNPzH8Gha?;jbUzh1Xi0
 S1
 R1
-w1794998329
+w1796031570
 8../rtl/ahb_m.sv
 F../rtl/ahb_m.sv
-!i122 14
-L0 36 348
+!i122 12
+L0 1 411
 Z5 VDg1SIo80bB@j0V0VzS_@n1
 Z6 OL;L;2021.2_1;73
 r1
 !s85 0
 31
-Z7 !s108 1794998333.000000
-Z8 !s107 ../tb/testbench.sv|../rtl/regfile.sv|../rtl/ahb_s_top.sv|../rtl/ahb_s.sv|../rtl/ahb_m.sv|../rtl/ahb_top.sv|../rtl/dff.sv|../rtl/dff_rstn.sv|
-Z9 !s90 -sv|-lint|-f|compile.f|
+Z7 !s108 1796192646.000000
+!s107 ../tb/testbench.sv|../rtl/regfile.sv|../rtl/ahb_s_top.sv|../rtl/ahb_s.sv|../rtl/ahb_m.sv|../rtl/ahb_top.sv|../rtl/dff.sv|../rtl/dff_rstn.sv|
+Z8 !s90 -sv|-lint|-f|compile.f|
 !i113 0
-Z10 o-sv -lint -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z9 o-sv -lint -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
 R2
 vahb_s
 R3
@@ -62,10 +62,10 @@ R4
 I]WiaVDA=eGgY;Zf@0;nOI0
 S1
 R1
-w1794973049
+w1795592557
 8../rtl/ahb_s.sv
 F../rtl/ahb_s.sv
-!i122 14
+!i122 12
 L0 4 200
 R5
 R6
@@ -73,10 +73,10 @@ r1
 !s85 0
 31
 R7
+Z10 !s107 ../tb/testbench.sv|../rtl/regfile.sv|../rtl/ahb_s_top.sv|../rtl/ahb_s.sv|../rtl/ahb_m.sv|../rtl/ahb_top.sv|../rtl/dff.sv|../rtl/dff_rstn.sv|
 R8
-R9
 !i113 0
-R10
+R9
 R2
 vahb_s_top
 R3
@@ -89,7 +89,7 @@ R1
 w1794973112
 8../rtl/ahb_s_top.sv
 F../rtl/ahb_s_top.sv
-!i122 14
+!i122 12
 L0 2 94
 R5
 R6
@@ -97,34 +97,34 @@ r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2
 vahb_top
 R3
 R4
 !i10b 1
-!s100 F>T5d859YTkFS[@e4C4`93
-I95AfZbAP>He0hHH;FK_T71
+!s100 _[Ca3o`TP4k`0fgYjR`>a2
+IV2WFPBV6hVMHIa?RX@OUc1
 S1
 R1
-w1794973397
+w1795942272
 8../rtl/ahb_top.sv
 F../rtl/ahb_top.sv
-!i122 14
-L0 11 100
+!i122 12
+L0 11 98
 R5
 R6
 r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2
 vdff
 R3
@@ -137,7 +137,7 @@ R1
 Z11 w1794909919
 8../rtl/dff.sv
 F../rtl/dff.sv
-!i122 14
+!i122 12
 L0 11 10
 R5
 R6
@@ -145,10 +145,10 @@ r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2
 vdff_rstn
 R3
@@ -161,7 +161,7 @@ R1
 R11
 8../rtl/dff_rstn.sv
 F../rtl/dff_rstn.sv
-!i122 14
+!i122 12
 L0 11 12
 R5
 R6
@@ -169,10 +169,10 @@ r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2
 vregfile
 R3
@@ -185,7 +185,7 @@ R1
 R11
 8../rtl/regfile.sv
 F../rtl/regfile.sv
-!i122 14
+!i122 12
 L0 1 46
 R5
 R6
@@ -193,32 +193,32 @@ r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2
 vtestbench
 R3
 R4
 !i10b 1
-!s100 ]Sll`Ja6GCBV6O4d2lLLo2
-IiO9MLZNV?efhEeDillS0D3
+!s100 f?8ld893OR1lZ7cl7RTT51
+INABUVQ:SoSo=IkOX_1J[12
 S1
 R1
-w1794992794
+w1796032531
 8../tb/testbench.sv
 F../tb/testbench.sv
-!i122 14
-L0 3 116
+!i122 12
+L0 3 218
 R5
 R6
 r1
 !s85 0
 31
 R7
-R8
-R9
-!i113 0
 R10
+R8
+!i113 0
+R9
 R2

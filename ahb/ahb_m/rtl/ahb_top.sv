@@ -3,7 +3,7 @@
 // File         : ahb_top.sv
 // Author       : vinhha
 // Created      : 2026-11-15
-// Last Modified: 2026-11-18
+// Last Modified: 2026-11-29
 //==============================================================================
 // Description  :
 //
@@ -11,7 +11,6 @@
 module ahb_top #(
     parameter DATA_W   = 32,
     parameter ADDR_W   = 32,
-    parameter BEAT_LEN = 5,
     parameter WAIT_NUM = 0,
     parameter ADDR_BASE = 0,
     parameter DEPTH = 512
@@ -23,13 +22,13 @@ module ahb_top #(
     output logic                cmd_ready_o,
     input  logic                cmd_vld_i,
     input  logic [3:0]          cmd_id_i,
-    input  logic [BEAT_LEN-1:0] len_i,
     input  logic [2:0]          burst_i,
     input  logic                write_i,
     input  logic [2:0]          size_i,
     input  logic [3:0]          prot_i,
     input  logic                busy_i,
-    input  logic [ADDR_W-1:0]   addr_i
+    input  logic [ADDR_W-1:0]   addr_i,
+    input  logic [DATA_W-1:0]   wdata_i
 );
 
 //===================================
@@ -52,21 +51,20 @@ logic              hready;
 //===================================
 ahb_m #(
     .DATA_W(DATA_W),
-    .ADDR_W(ADDR_W),
-    .BEAT_LEN(BEAT_LEN)
+    .ADDR_W(ADDR_W)
 ) u_ahb_m (
     .clk(clk),
     .rstn(rstn),
     .cmd_ready_o(cmd_ready_o),
     .cmd_vld_i(cmd_vld_i),
     .cmd_id_i(cmd_id_i),
-    .len_i(len_i),
-    .burst_i(burst_i),
-    .write_i(write_i),
-    .size_i(size_i),
-    .prot_i(prot_i),
-    .busy_i(busy_i),
-    .addr_i(addr_i),
+    .cmd_burst_i(burst_i),
+    .cmd_write_i(write_i),
+    .cmd_size_i(size_i),
+    .cmd_prot_i(prot_i),
+    .cmd_busy_i(busy_i),
+    .cmd_addr_i(addr_i),
+    .cmd_wdata_i(wdata_i),
     .HADDR_o(haddr),
     .HBURST_o(hburst),
     .HSIZE_o(hsize),

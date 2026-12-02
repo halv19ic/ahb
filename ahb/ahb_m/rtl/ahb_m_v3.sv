@@ -4,6 +4,21 @@
 // Author       : vinhha
 // Created      : 2026-11-15
 // Last Modified: 2026-11-29
+//HSIZE [2:0] indicates the size of data transfer
+//HSIZE [2:0] = 3'b000 - 1 byte
+//HSIZE [2:0] = 3'b001 - Halfword
+//HSIZE [2:0] = 3'b010 - Word  
+//HSIZE [2:0] = 3'b011 - DoubleWord  
+//HSIZE [2:0] = 3'b100 - 4-Word Line  
+//HSIZE [2:0] = 3'b101 - 8-Word Line  
+
+//INCR   = 3'b001;
+//WRAP4  = 3'b010;
+//INCR4  = 3'b011;
+//WRAP8  = 3'b100;
+//INCR8  = 3'b101;
+//WRAP16 = 3'b110;
+//INCR16 = 3'b111
 module ahb_m #(
 parameter   DATA_W =32,
 parameter   ADDR_W =32
@@ -59,7 +74,7 @@ localparam [1:0] SEQ_TRANS    = 2'b11;
 logic                       get_cmd;
 logic                       start_transfer;
 logic                       cmd_ready_d;
-logic                       last_beat_next;
+logic                       last_beat_d;
 logic                       ap_done;
 logic                       dp_vld_d;
 logic                       dp_vld_r;
@@ -74,8 +89,10 @@ logic [1:0]                 htrans_d;
 logic                       idle_to_single;
 logic                       idle_to_burst;
 logic                       single_to_idle;
+logic                       single_to_burst;
 logic                       burst_to_idle;
 logic                       burst_to_busy;
+logic                       burst_to_single; 
 logic                       busy_to_burst;
 logic                       busy_to_idle;
 logic                       nxt_trans_vld;
@@ -124,15 +141,18 @@ logic                       bcnt_en;
 logic                       bcnt_clr;
 logic [4:0]                 bcnt_d;
 logic [4:0]                 bcnt_r;
-logic                       last_beat;
+logic                       last_beat_r;
 
 //===============================================
 //Handshake
-assign get_cmd        = cmd_ready_o & cmd_vld_i;
+assign get_cmd        = cmd_ready_o & 
+                        cmd_vld_i   &
+                        HREADY_i;
+
 assign start_transfer = get_cmd;
 assign cmd_ready_d    = (nxt_state  == ST_IDLE)   |
                         (nxt_state  == ST_SINGLE) |
-                        ((nxt_state == ST_BURST) & last_beat_next); 
+                        ((nxt_state == ST_BURST) & last_beat_d); 
 dff_rstn #(1) r_cmd_ready (.clk(clk), .rstn(rstn), .d(cmd_ready_d), .q(cmd_ready_o));
 
 //===============================================
@@ -168,30 +188,45 @@ assign  err_resp = (HRESP_i & (~HREADY_i));
 
 assign idle_to_single = (start_transfer && (cmd_burst_i == 3'b000))  & (cur_state == ST_IDLE); 
 assign idle_to_burst  = (start_transfer && (cmd_burst_i != 3'b000))  & (cur_state == ST_IDLE);  
-assign single_to_idle = nxt_trans_vld & 
+
+assign single_to_idle = nxt_trans_vld           & 
+                        (~start_transfer)       &
                         (cur_state == ST_SINGLE);     
+
+assign single_to_burst= start_transfer          &
+                        (cmd_burst_i != 3'b000) &
+                        (cur_state == ST_SINGLE);     
+                        
 assign burst_to_idle  = err_resp  | (nxt_trans_vld           &
                                     (cur_state == ST_BURST)  &
-                                    last_beat);     
+                                    last_beat_r);     
 
 assign burst_to_busy  = nxt_trans_vld           &
                         (cur_state == ST_BURST) &
                         (cmd_busy_i & dp_vld_r);     
+
+assign burst_to_single  = nxt_trans_vld             &
+                          (cur_state   == ST_BURST) &
+                          (cmd_burst_i == 3'b000);
+                          
+                         
 assign busy_to_burst  =  (cur_state == ST_BUSY)  &
                         ~(cmd_busy_i);     
 assign busy_to_idle   = 1'b0;
 
 always_comb begin 
 case(cur_state) 
-    ST_IDLE:    nxt_state = idle_to_single ? ST_SINGLE : 
-                            idle_to_burst  ? ST_BURST  : ST_IDLE;
+    ST_IDLE:    nxt_state = idle_to_single  ? ST_SINGLE : 
+                            idle_to_burst   ? ST_BURST  : ST_IDLE;
 
-    ST_SINGLE:  nxt_state = single_to_idle ? ST_IDLE   : ST_SINGLE;
+    ST_SINGLE:  nxt_state = single_to_burst ? ST_BURST  : 
+                            single_to_idle  ? ST_IDLE   : ST_SINGLE;
 
-    ST_BURST:   nxt_state = burst_to_idle  ? ST_IDLE   :          
-                            burst_to_busy  ? ST_BUSY   : ST_BURST;
-    ST_BUSY:    nxt_state = busy_to_burst  ? ST_BURST  :    
-                            busy_to_idle   ? ST_IDLE   : ST_BUSY;
+    ST_BURST:   nxt_state = burst_to_idle   ? ST_IDLE   :          
+                            burst_to_single ? ST_SINGLE :          
+                            burst_to_busy   ? ST_BUSY   : ST_BURST;
+    ST_BUSY:    nxt_state = busy_to_burst   ? ST_BURST  :    
+                            busy_to_idle    ? ST_IDLE   : ST_BUSY;
     default: nxt_state = ST_IDLE;
 endcase 
 end
@@ -243,10 +278,10 @@ assign wrap_burst_mode = (cur_state == ST_BURST) & ((hburst_d == HBURST_WRAP4)  
 
 assign inc_burst_en    = inc_burst_mode &
                          nxt_trans_vld  &
-                         (~last_beat);
+                         (~last_beat_r);
 assign wrap_burst_en   = wrap_burst_mode &
                          nxt_trans_vld   &
-                         (~last_beat);
+                         (~last_beat_r);
 
 assign nxt_addr_incr = ((HSIZE_o == 3'b000) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd1 )  : 
                        ((HSIZE_o == 3'b001) & (cur_state == ST_BURST)) ?  (HADDR_o + 8'd2 )  :
@@ -299,7 +334,7 @@ dff_rstn #(ADDR_W) r_haddr (.clk(clk), .rstn(rstn), .d(haddr_d), .q(HADDR_o));
 //===================================
 // Beat Counter
 assign bcnt_en  =   ap_done       &
-                    (~last_beat);
+                    (~last_beat_r);
 
 assign bcnt_clr = start_transfer |
                   err_resp;
@@ -307,15 +342,10 @@ assign bcnt_d   = bcnt_clr ? '0 :
                   (bcnt_en)  ? (bcnt_r + 1'b1) : bcnt_r;
 dff_rstn #(5) r_bcnt (.clk(clk), .rstn(rstn), .d(bcnt_d), .q(bcnt_r));
 
-assign last_beat =   //burst_d  == 3'b000 |
-                    //(hburst_d[2:1] == 2'b00)  && (bcnt_d == (inc_len_d -1'b1)) |
-                    ((HBURST_o[2:1] == 2'b01)  && (bcnt_r == 5'd3))              | //WRAP4 or INCR4
-                    ((HBURST_o[2:1] == 2'b10)  && (bcnt_r == 5'd7))              | //WRAP8 or INCR8
-                    ((HBURST_o[2:1] == 2'b11)  && (bcnt_r == 5'd15));              //WRAP16 or INCR16
-
-assign last_beat_next =
+assign last_beat_d =
                         ((hburst_d[2:1] == 2'b01) && (bcnt_d == 5'd3))  |
                         ((hburst_d[2:1] == 2'b10) && (bcnt_d == 5'd7))  |
                         ((hburst_d[2:1] == 2'b11) && (bcnt_d == 5'd15));
+dff_rstn #(1) r_last_beat (.clk(clk), .rstn(rstn), .d(last_beat_d), .q(last_beat_r));
 endmodule
 

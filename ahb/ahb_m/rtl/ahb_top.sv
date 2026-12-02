@@ -3,7 +3,7 @@
 // File         : ahb_top.sv
 // Author       : vinhha
 // Created      : 2026-11-15
-// Last Modified: 2026-11-29
+// Last Modified: 2026-12-02
 //==============================================================================
 // Description  :
 //
@@ -28,6 +28,7 @@ module ahb_top #(
     input  logic [3:0]          prot_i,
     input  logic                busy_i,
     input  logic [ADDR_W-1:0]   addr_i,
+    input  logic [9:0]          cmd_burst_len_i, 
     input  logic [DATA_W-1:0]   wdata_i
 );
 
@@ -65,6 +66,7 @@ ahb_m #(
     .cmd_busy_i(busy_i),
     .cmd_addr_i(addr_i),
     .cmd_wdata_i(wdata_i),
+    .cmd_burst_len_i(cmd_burst_len_i),
     .HADDR_o(haddr),
     .HBURST_o(hburst),
     .HSIZE_o(hsize),

@@ -17,6 +17,7 @@ input  logic [3:0]          cmd_prot_i,
 input  logic [ADDR_W-1:0]   cmd_addr_i, 
 input  logic [DATA_W-1:0]   cmd_wdata_i, 
 input  logic                cmd_busy_i, 
+input  logic [9:0]          cmd_burst_len_i, 
 //output logic [DATA_W-1:0]   cmd_rdata_o, 
 //output logic                cmd_rdata_vld_o, 
 
@@ -59,6 +60,7 @@ logic [3:0]                 cmd_prot_d;
 logic                       cmd_busy_d; 
 logic [ADDR_W-1:0]          cmd_addr_d; 
 logic [DATA_W-1:0]          cmd_wdata_d; 
+logic [9:0]                 cmd_burst_len_d; 
 
 logic [3:0]                 cmd_id_r;
 logic [2:0]                 cmd_burst_r; 
@@ -68,6 +70,7 @@ logic [3:0]                 cmd_prot_r;
 logic                       cmd_busy_r; 
 logic [ADDR_W-1:0]          cmd_addr_r; 
 logic [DATA_W-1:0]          cmd_wdata_r; 
+logic [9:0]                 cmd_burst_len_r; 
 
 logic [3:0]                 sel_cmd_id_d;
 logic [2:0]                 sel_cmd_burst_d; 
@@ -77,6 +80,9 @@ logic [3:0]                 sel_cmd_prot_d;
 logic                       sel_cmd_busy_d; 
 logic [ADDR_W-1:0]          sel_cmd_addr_d; 
 logic [DATA_W-1:0]          sel_cmd_wdata_d; 
+logic [9:0]                 sel_cmd_burst_len_d;
+logic [9:0]                 burst_len_r; 
+logic [9:0]                 burst_len; 
 
 logic                       cmd_ready_d; 
 logic                       store_vld;
@@ -119,8 +125,8 @@ logic                       [1:0] cur_state;
 //Counter
 logic                       bcnt_en;
 logic                       bcnt_clr;
-logic [4:0]                 bcnt_d;
-logic [4:0]                 bcnt_r;
+logic [9:0]                 bcnt_d;
+logic [9:0]                 bcnt_r;
 logic                       last_beat_r;
 
 //Address Logic
@@ -178,36 +184,39 @@ assign issue_dir = (~buf_vld_r)  &
                     get_cmd      & 
                     can_issue;
 
-assign cmd_id_d     = store_vld ? cmd_id_i     :  cmd_id_r   ;   
-assign cmd_burst_d  = store_vld ? cmd_burst_i  :  cmd_burst_r;        
-assign cmd_write_d  = store_vld ? cmd_write_i  :  cmd_write_r;        
-assign cmd_size_d   = store_vld ? cmd_size_i   :  cmd_size_r ;    
-assign cmd_prot_d   = store_vld ? cmd_prot_i   :  cmd_prot_r ;     
-//assign cmd_busy_d   = store_vld ? cmd_busy_i   :  cmd_busy_r ;     
-assign cmd_addr_d   = store_vld ? cmd_addr_i   :  cmd_addr_r ;     
-assign cmd_wdata_d  = store_vld ? cmd_wdata_i  :  cmd_wdata_r;    
+assign cmd_id_d         = store_vld ? cmd_id_i         :  cmd_id_r   ;   
+assign cmd_burst_d      = store_vld ? cmd_burst_i      :  cmd_burst_r;        
+assign cmd_write_d      = store_vld ? cmd_write_i      :  cmd_write_r;        
+assign cmd_size_d       = store_vld ? cmd_size_i       :  cmd_size_r ;    
+assign cmd_prot_d       = store_vld ? cmd_prot_i       :  cmd_prot_r ;     
+//assign cmd_busy_d       = store_vld ? cmd_busy_i       :  cmd_busy_r ;     
+assign cmd_addr_d       = store_vld ? cmd_addr_i       :  cmd_addr_r ;     
+assign cmd_wdata_d      = store_vld ? cmd_wdata_i      :  cmd_wdata_r;    
+assign cmd_burst_len_d  = store_vld ? cmd_burst_len_i  :  cmd_burst_len_r;    
 
-dff_rstn #(5)       r_buf_cmd_id(.clk(clk), .rstn(rstn), .d(cmd_id_d),   .q(cmd_id_r));
-dff_rstn #(3)       r_buf_burst (.clk(clk), .rstn(rstn), .d(cmd_burst_d),.q(cmd_burst_r));
-dff_rstn #(1)       r_buf_write (.clk(clk), .rstn(rstn), .d(cmd_write_d),.q(cmd_write_r));
-dff_rstn #(3)       r_buf_size  (.clk(clk), .rstn(rstn), .d(cmd_size_d), .q(cmd_size_r));
-dff_rstn #(4)       r_buf_prot  (.clk(clk), .rstn(rstn), .d(cmd_prot_d), .q(cmd_prot_r));
-//dff_rstn #(1)       r_buf_busy  (.clk(clk), .rstn(rstn), .d(cmd_busy_d), .q(cmd_busy_r));
-dff_rstn #(ADDR_W)  r_buf_addr  (.clk(clk), .rstn(rstn), .d(cmd_addr_d), .q(cmd_addr_r));
-dff_rstn #(DATA_W)  r_buf_wdata (.clk(clk), .rstn(rstn), .d(cmd_wdata_d),.q(cmd_wdata_r));
+dff_rstn #(5)       r_buf_cmd_id    (.clk(clk), .rstn(rstn), .d(cmd_id_d),   .q(cmd_id_r));
+dff_rstn #(3)       r_buf_burst     (.clk(clk), .rstn(rstn), .d(cmd_burst_d),.q(cmd_burst_r));
+dff_rstn #(1)       r_buf_write     (.clk(clk), .rstn(rstn), .d(cmd_write_d),.q(cmd_write_r));
+dff_rstn #(3)       r_buf_size      (.clk(clk), .rstn(rstn), .d(cmd_size_d), .q(cmd_size_r));
+dff_rstn #(4)       r_buf_prot      (.clk(clk), .rstn(rstn), .d(cmd_prot_d), .q(cmd_prot_r));
+//dff_rstn #(1)       r_buf_busy      (.clk(clk), .rstn(rstn), .d(cmd_busy_d), .q(cmd_busy_r));
+dff_rstn #(ADDR_W)  r_buf_addr      (.clk(clk), .rstn(rstn), .d(cmd_addr_d), .q(cmd_addr_r));
+dff_rstn #(DATA_W)  r_buf_wdata     (.clk(clk), .rstn(rstn), .d(cmd_wdata_d),.q(cmd_wdata_r));
+dff_rstn #(DATA_W)  r_buf_burst_len (.clk(clk), .rstn(rstn), .d(cmd_burst_len_d),.q(cmd_burst_len_r));
 
 //==========================================================
 //Select Command Source
 //1.Command is retrieved in buffer 
 //2.Command is retrieved direct from input
-assign sel_cmd_id_d     = buf_vld_r ? cmd_id_r    :  cmd_id_i   ;
-assign sel_cmd_burst_d  = buf_vld_r ? cmd_burst_r :  cmd_burst_i;     
-assign sel_cmd_write_d  = buf_vld_r ? cmd_write_r :  cmd_write_i;     
-assign sel_cmd_size_d   = buf_vld_r ? cmd_size_r  :  cmd_size_i ; 
-assign sel_cmd_prot_d   = buf_vld_r ? cmd_prot_r  :  cmd_prot_i ;  
-//assign sel_cmd_busy_d   = buf_vld_r ? cmd_busy_r  :  cmd_busy_i ;  
-assign sel_cmd_addr_d   = buf_vld_r ? cmd_addr_r  :  cmd_addr_i ;  
-assign sel_cmd_wdata_d  = buf_vld_r ? cmd_wdata_r :  cmd_wdata_i; 
+assign sel_cmd_id_d         = buf_vld_r ? cmd_id_r            :  cmd_id_i   ;
+assign sel_cmd_burst_d      = buf_vld_r ? cmd_burst_r         :  cmd_burst_i;     
+assign sel_cmd_write_d      = buf_vld_r ? cmd_write_r         :  cmd_write_i;     
+assign sel_cmd_size_d       = buf_vld_r ? cmd_size_r          :  cmd_size_i ; 
+assign sel_cmd_prot_d       = buf_vld_r ? cmd_prot_r          :  cmd_prot_i ;  
+//assign sel_cmd_busy_d       = buf_vld_r ? cmd_busy_r          :  cmd_busy_i ;  
+assign sel_cmd_addr_d       = buf_vld_r ? cmd_addr_r          :  cmd_addr_i ;  
+assign sel_cmd_wdata_d      = buf_vld_r ? cmd_wdata_r         :  cmd_wdata_i; 
+assign sel_cmd_burst_len_d  = buf_vld_r ? cmd_burst_len_r :  cmd_burst_len_i; 
 
 
 
@@ -223,15 +232,16 @@ assign start_transfer  = issue_buf | issue_dir;
 
 //===============================================
 //Update New Command
-assign hburst_d = start_transfer ? sel_cmd_burst_d : HBURST_o;
-assign hsize_d  = start_transfer ? sel_cmd_size_d  : HSIZE_o ;
-assign hwrite_d = start_transfer ? sel_cmd_write_d : HWRITE_o;
+assign hburst_d  = start_transfer ? sel_cmd_burst_d : HBURST_o;
+assign hsize_d   = start_transfer ? sel_cmd_size_d  : HSIZE_o ;
+assign hwrite_d  = start_transfer ? sel_cmd_write_d : HWRITE_o;
+assign burst_len = start_transfer ? sel_cmd_burst_len_d : burst_len_r;
 
 dff_rstn #(3)      r_hburst (.clk(clk), .rstn(rstn), .d(hburst_d), .q(HBURST_o));
 dff_rstn #(1)      r_write  (.clk(clk), .rstn(rstn), .d(hwrite_d), .q(HWRITE_o));
 dff_rstn #(3)      r_hsize  (.clk(clk), .rstn(rstn), .d(hsize_d),  .q(HSIZE_o));
 dff_rstn #(DATA_W) r_wdata  (.clk(clk), .rstn(rstn), .d(sel_cmd_wdata_d), .q(HWDATA_o));
-
+dff_rstn #(10)      r_burst_len  (.clk(clk), .rstn(rstn), .d(burst_len),  .q(burst_len_r));
 //===================================
 //Address Phase
 assign ap_done = HTRANS_o[1] &
@@ -277,9 +287,6 @@ assign burst_to_idle    = err_resp  | (nxt_trans_vld           &
                                       (cur_state == ST_BURST)  &
                                       (~start_transfer)        &
                                       last_beat_r);     
-
-
-                        
 
 always_comb begin 
 case(cur_state) 
@@ -400,11 +407,12 @@ assign bcnt_clr = start_transfer |
                   err_resp;
 assign bcnt_d   = bcnt_clr ? '0 : 
                   (bcnt_en)  ? (bcnt_r + 1'b1) : bcnt_r;
-dff_rstn #(5) r_bcnt (.clk(clk), .rstn(rstn), .d(bcnt_d), .q(bcnt_r));
+dff_rstn #(10) r_bcnt (.clk(clk), .rstn(rstn), .d(bcnt_d), .q(bcnt_r));
 
-assign last_beat_d = ((hburst_d[2:1] == 2'b01) && (bcnt_d == 5'd3))  |
-                     ((hburst_d[2:1] == 2'b10) && (bcnt_d == 5'd7))  |
-                     ((hburst_d[2:1] == 2'b11) && (bcnt_d == 5'd15));
+assign last_beat_d = ((hburst_d[2:1] == 2'b01)  && (bcnt_d == 5'd3))  |
+                     ((hburst_d[2:0] == 3'b001) && (bcnt_d == (burst_len_r - 1'b1)))  |   //undefined-length INCR
+                     ((hburst_d[2:1] == 2'b10)  && (bcnt_d == 5'd7))  |
+                     ((hburst_d[2:1] == 2'b11)  && (bcnt_d == 5'd15));
 dff_rstn #(1) r_last_beat (.clk(clk), .rstn(rstn), .d(last_beat_d), .q(last_beat_r));
 
 

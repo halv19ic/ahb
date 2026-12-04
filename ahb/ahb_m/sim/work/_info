@@ -6,14 +6,6 @@ R0
 R0
 R0
 R0
-R0
-R0
-R0
-R0
-R0
-R0
-R0
-R0
 !s11f vlog 2021.2_1 2021.05, May 15 2021
 13
 !s112 1.1
@@ -23,10 +15,10 @@ R0
 cModel Technology
 Z1 d/home/vinhha/al_lab/ahb/ahb/ahb_m/sim
 T_opt
-!s110 1796196112
-Vd<czb>ekckIFMJQb<Z6@F3
+!s110 1796358436
+V9N0FL4S0OWQJh;9g[T2Z:0
 04 9 4 work testbench fast 0
-=1-000ae431a4f1-6b0fc70f-e6c43-2ea2
+=1-000ae431a4f1-6b124123-d239f-105f
 !s124 OEM100
 o-quiet -auto_acc_if_foreign -work work -debugdb +acc
 Z2 tCvgOpt 0
@@ -34,23 +26,23 @@ n@_opt
 OL;O;2021.2_1;73
 vahb_m
 Z3 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
-Z4 !s110 1796196101
+Z4 !s110 1796358429
 !i10b 1
-!s100 D=h>O^S838meMmdl:QX<61
-IW@Ic4X[EBiiXB>bSOh6VM3
+!s100 dK_C4YA5iFM@d];:1ZJYE3
+I0=_6CHlEG;MQ`c6:=z1UO2
 S1
 R1
-w1796196095
+w1796358425
 8../rtl/ahb_m.sv
 F../rtl/ahb_m.sv
-!i122 18
-L0 1 422
+!i122 4
+L0 1 471
 Z5 VDg1SIo80bB@j0V0VzS_@n1
 Z6 OL;L;2021.2_1;73
 r1
 !s85 0
 31
-Z7 !s108 1796196101.000000
+Z7 !s108 1796358429.000000
 Z8 !s107 ../tb/testbench.sv|../rtl/regfile.sv|../rtl/ahb_s_top.sv|../rtl/ahb_s.sv|../rtl/ahb_m.sv|../rtl/ahb_top.sv|../rtl/dff.sv|../rtl/dff_rstn.sv|
 Z9 !s90 -sv|-lint|-f|compile.f|
 !i113 0
@@ -67,7 +59,7 @@ R1
 w1795592557
 8../rtl/ahb_s.sv
 F../rtl/ahb_s.sv
-!i122 18
+!i122 4
 L0 4 200
 R5
 R6
@@ -91,7 +83,7 @@ R1
 w1794973112
 8../rtl/ahb_s_top.sv
 F../rtl/ahb_s_top.sv
-!i122 18
+!i122 4
 L0 2 94
 R5
 R6
@@ -108,15 +100,15 @@ vahb_top
 R3
 R4
 !i10b 1
-!s100 IEVBf7kb[dzJ1`FK:mdSj3
-IKjDBoQ>d<YNZI^:WbfanN2
+!s100 H10h5L3^ZILbk8ab_DaR33
+IefLzEMnO1e=XbKISUM[Wz0
 S1
 R1
-w1796193098
+w1796356730
 8../rtl/ahb_top.sv
 F../rtl/ahb_top.sv
-!i122 18
-L0 11 100
+!i122 4
+L0 11 107
 R5
 R6
 r1
@@ -139,7 +131,7 @@ R1
 Z11 w1794909919
 8../rtl/dff.sv
 F../rtl/dff.sv
-!i122 18
+!i122 4
 L0 11 10
 R5
 R6
@@ -163,7 +155,7 @@ R1
 R11
 8../rtl/dff_rstn.sv
 F../rtl/dff_rstn.sv
-!i122 18
+!i122 4
 L0 11 12
 R5
 R6
@@ -187,7 +179,7 @@ R1
 R11
 8../rtl/regfile.sv
 F../rtl/regfile.sv
-!i122 18
+!i122 4
 L0 1 46
 R5
 R6
@@ -202,17 +194,17 @@ R10
 R2
 vtestbench
 R3
-!s110 1796196102
+R4
 !i10b 1
-!s100 ]Gmd0L>F6z1U<:OZE8Mm_1
-INaDnzFQA7oCk;c[NW9Pg51
+!s100 H=?@1o9W4AI4E3W>7V]N83
+IH<UIWB@^daf<YQ=jLlDPm0
 S1
 R1
-w1796193940
+w1796357109
 8../tb/testbench.sv
 F../tb/testbench.sv
-!i122 18
-L0 3 220
+!i122 4
+L0 3 294
 R5
 R6
 r1

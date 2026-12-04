@@ -3,7 +3,7 @@
 // File         : ahb_top.sv
 // Author       : vinhha
 // Created      : 2026-11-15
-// Last Modified: 2026-12-02
+// Last Modified: 2026-12-04
 //==============================================================================
 // Description  :
 //
@@ -18,7 +18,11 @@ module ahb_top #(
     input  logic                clk,
     input  logic                rstn,
 
-    // User command interface
+    input  logic                cmd_wdata_vld_i,
+    output logic                cmd_wdata_ready_o, 
+    output logic [DATA_W-1:0]   cmd_rdata_o, 
+    output logic                cmd_rdata_vld_o, 
+   // User command interface
     output logic                cmd_ready_o,
     input  logic                cmd_vld_i,
     input  logic [3:0]          cmd_id_i,
@@ -67,14 +71,17 @@ ahb_m #(
     .cmd_addr_i(addr_i),
     .cmd_wdata_i(wdata_i),
     .cmd_burst_len_i(cmd_burst_len_i),
+    .cmd_wdata_vld_i(cmd_wdata_vld_i),
+    .cmd_wdata_ready_o(cmd_wdata_ready_o),
+    .cmd_rdata_o(cmd_rdata_o),
+    .cmd_rdata_vld_o(cmd_rdata_vld_o),
     .HADDR_o(haddr),
     .HBURST_o(hburst),
     .HSIZE_o(hsize),
     .HTRANS_o(htrans),
     .HPROT_o(hprot),
     .HSMARTLOCK_o(hsmartlock),
-    .HWRITE_o(hwrite),
-    .HWDATA_o(hwdata),
+    .HWRITE_o(hwrite), .HWDATA_o(hwdata),
     .HREADY_i(hready),
     .HRDATA_i(hrdata),
     .HRESP_i(hresp)

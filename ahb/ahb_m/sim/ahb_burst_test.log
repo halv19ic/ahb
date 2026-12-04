@@ -1,5 +1,5 @@
 # vsim -sv_seed 1 -debugDB -l ahb_burst_test.log -voptargs="+acc" -assertdebug -c testbench "+TESTNAME=ahb_burst_test" -do "log -r /*; run -all; quit -f" 
-# Start time: 14:21:51 on Dec 02,2026
+# Start time: 11:27:15 on Dec 04,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # ** Note: (vsim-8611) Generating debug db.
 # //  Questa Sim-64
@@ -32,52 +32,83 @@
 # Loading work.dff(fast)
 # Loading work.dff_rstn(fast__7)
 # Loading work.regfile(fast)
-# ** Warning: (vsim-3015) [PCDPC] - Port size (32) does not match connection size (1) for port 'd'. The port definition is at: ../rtl/dff_rstn.sv(15).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_pending File: ../rtl/ahb_m.sv Line: 174
-# ** Warning: (vsim-3015) [PCDPC] - Port size (32) does not match connection size (1) for port 'q'. The port definition is at: ../rtl/dff_rstn.sv(16).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_pending File: ../rtl/ahb_m.sv Line: 174
 # ** Warning: (vsim-3015) [PCDPC] - Port size (5) does not match connection size (4) for port 'd'. The port definition is at: ../rtl/dff_rstn.sv(15).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_cmd_id File: ../rtl/ahb_m.sv Line: 197
+#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_cmd_id File: ../rtl/ahb_m.sv Line: 214
 # ** Warning: (vsim-3015) [PCDPC] - Port size (5) does not match connection size (4) for port 'q'. The port definition is at: ../rtl/dff_rstn.sv(16).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_cmd_id File: ../rtl/ahb_m.sv Line: 197
+#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_cmd_id File: ../rtl/ahb_m.sv Line: 214
 # ** Warning: (vsim-3015) [PCDPC] - Port size (32) does not match connection size (10) for port 'd'. The port definition is at: ../rtl/dff_rstn.sv(15).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_burst_len File: ../rtl/ahb_m.sv Line: 205
+#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_burst_len File: ../rtl/ahb_m.sv Line: 220
 # ** Warning: (vsim-3015) [PCDPC] - Port size (32) does not match connection size (10) for port 'q'. The port definition is at: ../rtl/dff_rstn.sv(16).
-#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_burst_len File: ../rtl/ahb_m.sv Line: 205
+#    Time: 0 ps  Iteration: 0  Instance: /testbench/dut/u_ahb_m/r_buf_burst_len File: ../rtl/ahb_m.sv Line: 220
 # ** Note: (vsim-8900) Creating design debug database vsim.dbg.
 # log -r /*
 #  run -all
-# [0] FIFO PUSH ID=1 HBURST=001 LEN=5 ADDR=00000040
-# [0] FIFO PUSH ID=2 HBURST=001 LEN=3 ADDR=00000080
-# [0] FIFO PUSH ID=3 HBURST=000 LEN=1 ADDR=000000c0
-# [0] FIFO PUSH ID=4 HBURST=001 LEN=1 ADDR=00000100
-# [0] FIFO PUSH ID=5 HBURST=011 LEN=4 ADDR=00000140
-# [0] FIFO PUSH ID=6 HBURST=000 LEN=1 ADDR=00000180
-# [55000] FIFO POP  ID=1 HBURST=001 LEN=5 ADDR=00000040 REMAIN=5
-# [65000] AHB NONSEQ | BURST=001 ADDR=00000040 BEAT=1 TOTAL_AP=1
-# [65000] FIFO POP  ID=2 HBURST=001 LEN=3 ADDR=00000080 REMAIN=4
-# [75000] AHB SEQ    | BURST=001 ADDR=00000044 BEAT=2 TOTAL_AP=2
-# [85000] AHB SEQ    | BURST=001 ADDR=00000048 BEAT=3 TOTAL_AP=3
-# [95000] AHB SEQ    | BURST=001 ADDR=0000004c BEAT=4 TOTAL_AP=4
-# [105000] AHB SEQ    | BURST=001 ADDR=00000050 BEAT=5 TOTAL_AP=5
-# [115000] AHB NONSEQ | BURST=001 ADDR=00000080 BEAT=1 TOTAL_AP=6
-# [115000] FIFO POP  ID=3 HBURST=000 LEN=1 ADDR=000000c0 REMAIN=3
-# [125000] AHB SEQ    | BURST=001 ADDR=00000084 BEAT=2 TOTAL_AP=7
-# [135000] AHB SEQ    | BURST=001 ADDR=00000088 BEAT=3 TOTAL_AP=8
-# [145000] AHB NONSEQ | BURST=000 ADDR=000000c0 BEAT=1 TOTAL_AP=9
-# [145000] FIFO POP  ID=4 HBURST=001 LEN=1 ADDR=00000100 REMAIN=2
-# [155000] AHB NONSEQ | BURST=001 ADDR=00000100 BEAT=1 TOTAL_AP=10
-# [155000] FIFO POP  ID=5 HBURST=011 LEN=4 ADDR=00000140 REMAIN=1
-# [165000] AHB NONSEQ | BURST=011 ADDR=00000140 BEAT=1 TOTAL_AP=11
-# [165000] FIFO POP  ID=6 HBURST=000 LEN=1 ADDR=00000180 REMAIN=0
-# [175000] AHB SEQ    | BURST=011 ADDR=00000144 BEAT=2 TOTAL_AP=12
-# [185000] AHB SEQ    | BURST=011 ADDR=00000148 BEAT=3 TOTAL_AP=13
-# [195000] AHB SEQ    | BURST=011 ADDR=0000014c BEAT=4 TOTAL_AP=14
-# [205000] AHB NONSEQ | BURST=000 ADDR=00000180 BEAT=1 TOTAL_AP=15
-# 
-# ========== TEST SUMMARY (NO CHECKER) ==========
-# FIFO PUSH=6 POP=6 REMAIN=0 AHB ACCEPTED AP=15
-# ** Note: $finish    : ../tb/testbench.sv(191)
-#    Time: 2535001 ps  Iteration: 0  Instance: /testbench
-# End time: 14:21:54 on Dec 02,2026, Elapsed time: 0:00:03
-# Errors: 0, Warnings: 6
+# [0] PRELOAD: 7 commands, 17 WDATA beats
+# [65000] DATA POP  index=0 wdata=a0000000
+# [65000] CMD POP   index=0 id=1 burst=011 len=4 write=1 addr=00000040
+# [75000] AHB ADDR  htrans=10 haddr=00000040 hburst=011 hwrite=1
+# [75000] CMD POP   index=1 id=2 burst=000 len=1 write=1 addr=00000080
+# [85000] DATA POP  index=1 wdata=a0000001
+# [85000] AHB WRITE addr=00000040 data=a0000000 resp=0
+# [85000] AHB ADDR  htrans=11 haddr=00000044 hburst=011 hwrite=1
+# [95000] AHB WRITE addr=00000044 data=a0000001 resp=0
+# [95000] AHB ADDR  htrans=11 haddr=00000048 hburst=011 hwrite=1
+# [95000] DATA POP  index=2 wdata=a0000002
+# [105000] DATA POP  index=3 wdata=a0000003
+# [105000] AHB WRITE addr=00000048 data=a0000002 resp=0
+# [105000] AHB ADDR  htrans=11 haddr=0000004c hburst=011 hwrite=1
+# [115000] CMD POP   index=2 id=3 burst=000 len=1 write=0 addr=00000080
+# [115000] AHB WRITE addr=0000004c data=a0000003 resp=0
+# [115000] AHB ADDR  htrans=10 haddr=00000080 hburst=000 hwrite=1
+# [115000] DATA POP  index=4 wdata=b0000000
+# [125000] DATA POP  index=5 wdata=c0000000
+# [125000] AHB WRITE addr=00000080 data=b0000000 resp=0
+# [125000] AHB ADDR  htrans=10 haddr=00000080 hburst=000 hwrite=0
+# [125000] CMD POP   index=3 id=4 burst=001 len=5 write=1 addr=00000100
+# [135000] CMD POP   index=4 id=5 burst=010 len=4 write=1 addr=0000013c
+# [165000] AHB ADDR  htrans=10 haddr=00000100 hburst=001 hwrite=1
+# [175000] DATA POP  index=6 wdata=c0000001
+# [175000] AHB WRITE addr=00000100 data=c0000000 resp=0
+# [175000] AHB ADDR  htrans=11 haddr=00000104 hburst=001 hwrite=1
+# [185000] AHB WRITE addr=00000104 data=c0000001 resp=0
+# [185000] AHB ADDR  htrans=11 haddr=00000108 hburst=001 hwrite=1
+# [185000] DATA POP  index=7 wdata=c0000002
+# [195000] DATA POP  index=8 wdata=c0000003
+# [195000] AHB WRITE addr=00000108 data=c0000002 resp=0
+# [195000] AHB ADDR  htrans=11 haddr=0000010c hburst=001 hwrite=1
+# [205000] AHB WRITE addr=0000010c data=c0000003 resp=0
+# [205000] AHB ADDR  htrans=11 haddr=00000110 hburst=001 hwrite=1
+# [205000] DATA POP  index=9 wdata=c0000004
+# [215000] CMD POP   index=5 id=6 burst=011 len=4 write=0 addr=00000040
+# [215000] DATA POP  index=10 wdata=d0000000
+# [215000] AHB WRITE addr=00000110 data=c0000004 resp=0
+# [215000] AHB ADDR  htrans=10 haddr=0000013c hburst=010 hwrite=1
+# [225000] AHB WRITE addr=0000013c data=d0000000 resp=0
+# [225000] AHB ADDR  htrans=11 haddr=00000130 hburst=010 hwrite=1
+# [225000] DATA POP  index=11 wdata=d0000001
+# [235000] DATA POP  index=12 wdata=d0000002
+# [235000] AHB WRITE addr=00000130 data=d0000001 resp=0
+# [235000] AHB ADDR  htrans=11 haddr=00000134 hburst=010 hwrite=1
+# [245000] AHB WRITE addr=00000134 data=d0000002 resp=0
+# [245000] AHB ADDR  htrans=11 haddr=00000138 hburst=010 hwrite=1
+# [245000] DATA POP  index=13 wdata=d0000003
+# [255000] CMD POP   index=6 id=7 burst=001 len=3 write=1 addr=00000200
+# [255000] DATA POP  index=14 wdata=e0000000
+# [255000] AHB WRITE addr=00000138 data=d0000003 resp=0
+# [255000] AHB ADDR  htrans=10 haddr=00000040 hburst=011 hwrite=0
+# [295000] AHB ADDR  htrans=11 haddr=00000044 hburst=011 hwrite=0
+# [335000] AHB ADDR  htrans=11 haddr=00000048 hburst=011 hwrite=0
+# [375000] AHB ADDR  htrans=11 haddr=0000004c hburst=011 hwrite=0
+# [415000] AHB ADDR  htrans=10 haddr=00000200 hburst=001 hwrite=1
+# [425000] DATA POP  index=15 wdata=e0000001
+# [425000] AHB WRITE addr=00000200 data=e0000000 resp=0
+# [425000] AHB ADDR  htrans=11 haddr=00000204 hburst=001 hwrite=1
+# [435000] AHB WRITE addr=00000204 data=e0000001 resp=0
+# [435000] AHB ADDR  htrans=11 haddr=00000208 hburst=001 hwrite=1
+# [435000] DATA POP  index=16 wdata=e0000002
+# [445000] AHB WRITE addr=00000208 data=e0000002 resp=0
+# [1235000] FINISH: CMD=7/7 WDATA=17/17
+# ** Note: $finish    : ../tb/testbench.sv(187)
+#    Time: 1235 ns  Iteration: 1  Instance: /testbench
+# End time: 11:27:19 on Dec 04,2026, Elapsed time: 0:00:04
+# Errors: 0, Warnings: 4
